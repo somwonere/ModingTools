@@ -22,7 +22,7 @@ if len(sys.argv) == 2:
         
         if sys.argv[1][-4:] == ".bdl": #Decryption
             for i in range(count):
-                print("Byte " + str(i) + " decryption: ","Number:",data[i],"Key:",key[keyIndex % len(key)],"Result:",data[i] ^ key[keyIndex % len(key)])
+                print("Byte " + str(i) + " decryption:"," Number:",data[i]," Key:",key[keyIndex % len(key)]," Result:",data[i] ^ key[keyIndex % len(key)])
                 data[i] ^= key[keyIndex % len(key)]
                 keyIndex += 1
             with open(str(sys.argv[1][:30] + "_decrypt.bundle"), "wb") as f:
@@ -30,11 +30,14 @@ if len(sys.argv) == 2:
         
         elif sys.argv[1][-7:] == ".bundle": #Encryption
             for i in range(count):
-                for byte in range(256): # 00 to FF byte check
+                for byte in range(257): # 00 to FF byte check, set to 257 for checking if it's not valid
                     if byte == data[i] ^ key[keyIndex % len(key)]:
-                        print("Byte " + str(i) + " encryption: ","Number:",byte,"Key:",key[keyIndex % len(key)],"Result:",data[i] ^ key[keyIndex % len(key)])
+                        print("Byte " + str(i) + " encryption:"," Number:",byte," Key:",key[keyIndex % len(key)]," Result:",data[i] ^ key[keyIndex % len(key)])
                         data[i] = byte
                         break
+                    elif byte == 256:
+                        print("Number goes over 0xFF, byte can't be encrypted")
+                        sys.exit(1)
                 keyIndex += 1
             with open(str(sys.argv[1][:30] + "_encrypt.bdl"), "wb") as f:
                 f.write(bytearray(data))
